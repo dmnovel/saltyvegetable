@@ -2168,7 +2168,7 @@ function makeModals(){
   const wrap=document.createElement('div');wrap.innerHTML=`
 <div id="dmPurchaseBackdrop" class="dm-purchase-backdrop" aria-hidden="true"><section class="dm-purchase-modal" role="dialog" aria-modal="true" aria-labelledby="dmPurchaseTitle"><div class="dm-modal-head"><h2 id="dmPurchaseTitle">구매한 작품</h2><button id="dmPurchaseClose" class="dm-modal-close" type="button" aria-label="닫기">×</button></div><div class="dm-purchase-addbox"><div class="dm-purchase-addrow"><input id="dmPurchaseSearch" type="search" placeholder="제목 또는 작가 검색" autocomplete="off"><button id="dmPurchaseSearchBtn" type="button">검색</button></div><div id="dmPurchaseSearchResults" class="dm-purchase-search-results"></div></div><p id="dmPurchaseCount" class="dm-purchase-count"></p><div id="dmPurchaseList" class="dm-work-list"></div></section></div>
 <div id="dmPurchaseFormBackdrop" class="dm-purchase-form-backdrop" aria-hidden="true"><section class="dm-purchase-form-modal" role="dialog" aria-modal="true" aria-labelledby="dmPurchaseFormTitle"><div class="dm-modal-head"><h2 id="dmPurchaseFormTitle">구매기록</h2><button id="dmPurchaseFormClose" class="dm-modal-close" type="button" aria-label="닫기">×</button></div><div id="dmPurchaseFormWork" class="dm-purchase-count"></div><div class="dm-form-grid"><div class="dm-field"><label for="dmPurchaseType">구매유형</label><select id="dmPurchaseType"><option value="소장">소장</option><option value="대여">대여</option></select></div><div class="dm-field"><label for="dmPurchasePlatform">구매처</label><select id="dmPurchasePlatform">${PLATFORM_OPTIONS.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('')}</select></div><div id="dmPlatformOtherWrap" class="dm-field full dm-platform-other"><label for="dmPurchasePlatformOther">기타 구매처</label><input id="dmPurchasePlatformOther" type="text" maxlength="40" placeholder="플랫폼 이름"></div><div class="dm-field"><label for="dmPurchaseAmount">구매금액</label><input id="dmPurchaseAmount" type="number" inputmode="numeric" min="0" step="1" placeholder="원"></div><div class="dm-field"><label for="dmPurchaseDiscount">할인율</label><input id="dmPurchaseDiscount" type="number" inputmode="decimal" min="0" max="100" step="0.1" placeholder="%"></div><div class="dm-field full"><label for="dmPurchaseDate">구매일자</label><input id="dmPurchaseDate" type="date"></div><div class="dm-field full"><label for="dmPurchaseMemo">기타메모</label><textarea id="dmPurchaseMemo" maxlength="1000" placeholder="메모"></textarea></div></div><div class="dm-form-actions"><button id="dmPurchaseFormCancel" type="button">취소</button><button id="dmPurchaseFormSave" class="dm-form-save" type="button">저장</button></div></section></div>
-<div id="dmBackupBackdrop" class="dm-backup-backdrop" aria-hidden="true"><section class="dm-backup-modal" role="dialog" aria-modal="true" aria-labelledby="dmBackupTitle"><div class="dm-modal-head"><h2 id="dmBackupTitle">설정백업</h2><button id="dmBackupClose" class="dm-modal-close" type="button" aria-label="닫기">×</button></div><p class="dm-backup-desc">찜, 최근 본 작품, 최근 검색어, 구매기록 등 이 사이트의 저장값을 하나의 파일로 내보내고 다른 기기에서 그대로 가져올 수 있습니다.</p><input id="dmBackupFile" type="file" accept="application/json,.json" hidden><div class="dm-backup-actions"><button id="dmBackupImport" type="button">가져오기</button><button id="dmBackupExport" class="dm-backup-primary" type="button">내보내기</button></div></section></div>`;
+<div id="dmBackupBackdrop" class="dm-backup-backdrop" aria-hidden="true"><section class="dm-backup-modal" role="dialog" aria-modal="true" aria-labelledby="dmBackupTitle"><div class="dm-modal-head"><h2 id="dmBackupTitle">설정백업</h2><button id="dmBackupClose" class="dm-modal-close" type="button" aria-label="닫기">×</button></div><p class="dm-backup-desc">찜, 장바구니, 구매기록, 최근 본 작품과 검색어 등 저장값을 한 파일로 내보낼 수 있습니다. 백업 및 복원 과정에서 저장 내용을 자동 검증합니다.</p><input id="dmBackupFile" type="file" accept="application/json,.json" hidden><div class="dm-backup-actions"><button id="dmBackupImport" type="button">가져오기</button><button id="dmBackupExport" class="dm-backup-primary" type="button">내보내기</button></div><p id="dmBackupStatus" class="dm-backup-desc" role="status" aria-live="polite" style="white-space:pre-line;margin-top:10px"></p></section></div>`;
   while(wrap.firstChild)document.body.appendChild(wrap.firstChild);
 }
 function openBackdrop(id){const b=document.getElementById(id);if(!b)return;b.classList.add('open');b.setAttribute('aria-hidden','false');document.body.classList.add('modal-open')}
@@ -2467,9 +2467,208 @@ function unpackPurchaseBackup(raw){
     return JSON.stringify({version:src.version||1,works});
   }catch(e){return raw}
 }
-function collectBackup(){const data={};for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(key&&key.startsWith('dm_')){const value=localStorage.getItem(key);data[key]=key===STORAGE_KEY?packPurchaseBackup(value):value}}return{format:BACKUP_FORMAT,version:BACKUP_VERSION,exportedAt:new Date().toISOString(),storage:data}}
-async function exportBackup(){const payload=JSON.stringify(collectBackup(),null,2);const d=new Date(),pad=n=>String(n).padStart(2,'0'),name=`마스터검색_백업_${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}.json`;const blob=new Blob([payload],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.style.display='none';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
-async function importBackupFile(file){let raw;try{raw=JSON.parse(await file.text())}catch(e){alert('백업 파일을 읽을 수 없습니다.');return}if(!raw||raw.format!==BACKUP_FORMAT||!raw.storage||typeof raw.storage!=='object'){alert('마스터검색 백업 파일이 아닙니다.');return}if(!confirm('현재 저장값을 백업 파일의 내용으로 가져올까요?'))return;try{Object.entries(raw.storage).forEach(([k,v])=>{if(k.startsWith('dm_')&&typeof v==='string')localStorage.setItem(k,k===STORAGE_KEY?unpackPurchaseBackup(v):v)});alert('가져오기가 완료되었습니다. 페이지를 새로고침합니다.');location.reload()}catch(e){alert('가져오기 중 오류가 발생했습니다.')}}
+function backupObject(v){return v!==null&&typeof v==='object'&&!Array.isArray(v)}
+function backupFail(message){throw new Error(message)}
+function backupParse(raw,key){try{return JSON.parse(raw)}catch(e){backupFail(key+' 데이터 형식 오류')}}
+function backupList(v,key){if(!Array.isArray(v)||v.some(x=>typeof x!=='string'&&typeof x!=='number'))backupFail(key+' 데이터 형식 오류');return v}
+function backupCanonical(v){if(Array.isArray(v))return v.map(backupCanonical);if(backupObject(v))return Object.fromEntries(Object.keys(v).sort().map(k=>[k,backupCanonical(v[k])]));return v}
+function backupSame(a,b){return JSON.stringify(backupCanonical(a))===JSON.stringify(backupCanonical(b))}
+function backupPurchase(raw){
+  const original=backupParse(raw,'구매기록');
+  if(!backupObject(original))backupFail('구매기록 데이터 형식 오류');
+  let value=raw;
+  if(original.__dm_purchase_backup===1){
+    if(!Array.isArray(original.works)||original.works.some(w=>!backupObject(w)||typeof w._k!=='string'||!unmaskId(w._k)||typeof w._w!=='string'||(w._w&&!unmaskId(w._w))||!Array.isArray(w.records)))backupFail('구매기록 백업 형식 오류');
+    const keys=original.works.map(w=>unmaskId(w._k));
+    if(new Set(keys).size!==keys.length)backupFail('구매기록 중복 오류');
+    value=unpackPurchaseBackup(raw);
+    if(original.rawSnapshot!==undefined){
+      if(typeof original.rawSnapshot!=='string'||!original.rawSnapshot)backupFail('구매기록 보존 데이터 형식 오류');
+      const exact=unmaskId(original.rawSnapshot);
+      const parsed=backupParse(exact,'구매기록 보존');
+      if(!backupObject(parsed)||!backupObject(parsed.works)||!backupSame(Object.keys(parsed.works).sort(),keys.sort()))backupFail('구매기록 보존 데이터 불일치');
+      value=exact;
+    }
+  }
+  const data=backupParse(value,'구매기록');
+  if(!backupObject(data)||data.version!==1||!backupObject(data.works))backupFail('구매기록 데이터 형식 오류');
+  for(const w of Object.values(data.works)){
+    if(!backupObject(w)||!Array.isArray(w.records)||w.records.some(r=>!backupObject(r)))backupFail('구매기록 데이터 형식 오류');
+  }
+  if(original.__dm_purchase_backup===1&&Object.keys(data.works).length!==original.works.length)backupFail('구매기록 복원 누락');
+  return value;
+}
+function backupCounts(data){
+  const own=(k)=>Object.prototype.hasOwnProperty.call(data,k);
+  const list=(k,label)=>own(k)?backupList(backupParse(data[k],label),label):[];
+  const countFolders=(key,legacy,label)=>{
+    const old=list(legacy,label);
+    if(!own(key))return {items:old.length,custom:0};
+    const o=backupParse(data[key],label);
+    if(!backupObject(o)||!backupObject(o.lists)||!backupObject(o.names))backupFail(label+' 폴더 데이터 형식 오류');
+    let items=0,custom=0;
+    for(const [id,arr] of Object.entries(o.lists)){
+      items+=backupList(arr,label).length;
+      if(!['fav1','fav2','fav3'].includes(id))custom++;
+    }
+    for(const [id,name] of Object.entries(o.names)){
+      if(typeof name!=='string')backupFail(label+' 폴더 이름 형식 오류');
+      if(['fav1','fav2','fav3'].includes(id)&&name.trim())custom++;
+    }
+    return {items:Math.max(items,old.length),custom};
+  };
+  const master=countFolders('dm_favorite_lists','dm_favorites','마스터 찜');
+  const event=countFolders('dm_favorite_lists_202608_onepick','dm_favorites_202608_onepick','이벤트 찜');
+  const cart=list('dm_202608_onepick_event_cart','장바구니').length;
+  const searches=list('dm_recent_searches','최근 검색어').length;
+  let viewed=0,purchases=0,target=0;
+  if(own('dm_recent_viewed_works_v1')){
+    const v=backupParse(data.dm_recent_viewed_works_v1,'최근 본 작품');
+    if(!Array.isArray(v)||v.some(x=>!backupObject(x)))backupFail('최근 본 작품 데이터 형식 오류');
+    viewed=v.length;
+  }
+  if(own(STORAGE_KEY)){
+    const p=JSON.parse(backupPurchase(data[STORAGE_KEY]));
+    purchases=Object.values(p.works).reduce((n,w)=>n+w.records.length,0);
+  }
+  if(own('dm_202608_onepick_event_cart_target')){
+    const v=data.dm_202608_onepick_event_cart_target;
+    if(v!==''&&(!/^\d+$/.test(v)||!Number.isSafeInteger(Number(v))))backupFail('목표금액 데이터 형식 오류');
+    target=Number(v)||0;
+  }
+  return {master:master.items,event:event.items,cart,purchases,viewed,searches,custom:master.custom+event.custom,target};
+}
+function backupHasRecords(c){return Object.values(c).some(v=>v>0)}
+function backupSummary(c){return '마스터 찜 '+c.master+'개 · 이벤트 찜 '+c.event+'개\n장바구니 '+c.cart+'개 · 구매기록 '+c.purchases+'건\n최근 본 작품 '+c.viewed+'개 · 최근 검색어 '+c.searches+'개';}
+function backupStored(){
+  const data=Object.create(null);
+  for(let i=0;i<localStorage.length;i++){
+    const k=localStorage.key(i);
+    if(k&&k.startsWith('dm_')){
+      const v=localStorage.getItem(k);
+      if(typeof v!=='string')backupFail('저장 데이터 읽기 실패');
+      data[k]=v;
+    }
+  }
+  return data;
+}
+function backupFingerprint(data){
+  const keys=Object.keys(data).sort();
+  const s=JSON.stringify(keys.map(k=>[k,data[k]]));
+  let h=2166136261;
+  for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);
+  return {keyCount:keys.length,codeUnits:s.length,checksum:(h>>>0).toString(16).padStart(8,'0')};
+}
+function backupValidate(raw){
+  if(!backupObject(raw)||raw.format!==BACKUP_FORMAT||![undefined,1,BACKUP_VERSION].includes(raw.version)||!backupObject(raw.storage))backupFail('마스터검색 백업 파일이 아닙니다.');
+  const data=Object.create(null);
+  for(const [k,v] of Object.entries(raw.storage)){
+    if(!k.startsWith('dm_')||typeof v!=='string')backupFail('백업 항목 형식 오류');
+    data[k]=v;
+  }
+  if(raw.integrity!==undefined){
+    if(!backupObject(raw.integrity)||raw.integrity.algorithm!=='fnv1a32-utf16-v1'||!backupSame(raw.integrity.data,backupFingerprint(data)))backupFail('백업 파일에 누락되거나 손상된 항목이 있습니다.');
+  }
+  const counts=backupCounts(data);
+  if(raw.integrity!==undefined&&!backupSame(raw.integrity.counts,counts))backupFail('백업 데이터 개수 불일치');
+  const restored=Object.assign(Object.create(null),data);
+  if(Object.prototype.hasOwnProperty.call(restored,STORAGE_KEY))restored[STORAGE_KEY]=backupPurchase(restored[STORAGE_KEY]);
+  return {data:restored,counts};
+}
+function collectBackup(){
+  const before=backupStored(),counts=backupCounts(before),data=Object.assign(Object.create(null),before);
+  if(Object.prototype.hasOwnProperty.call(data,STORAGE_KEY)){
+    data[STORAGE_KEY]=packPurchaseBackup(data[STORAGE_KEY]);
+    const original=JSON.parse(before[STORAGE_KEY]),again=JSON.parse(backupPurchase(data[STORAGE_KEY]));
+    // Keep IDs masked. Preserve unusual legacy metadata losslessly, without
+    // changing the normal v2 works array recognized by older importers.
+    if(!backupSame(original,again)){
+      const packed=JSON.parse(data[STORAGE_KEY]);
+      packed.rawSnapshot=maskId(before[STORAGE_KEY]);
+      if(!packed.rawSnapshot)backupFail('구매기록 보존 데이터 생성 실패');
+      data[STORAGE_KEY]=JSON.stringify(packed);
+    }
+  }
+  const obj={format:BACKUP_FORMAT,version:BACKUP_VERSION,exportedAt:new Date().toISOString(),storage:data,
+    integrity:{algorithm:'fnv1a32-utf16-v1',data:backupFingerprint(data),counts}};
+  const round=backupValidate(JSON.parse(JSON.stringify(obj)));
+  for(const [k,v] of Object.entries(before)){
+    if(k===STORAGE_KEY){if(!backupSame(JSON.parse(v),JSON.parse(round.data[k])))backupFail('구매기록 백업 검증 실패')}
+    else if(round.data[k]!==v)backupFail('백업 검증 실패');
+  }
+  if(!backupSame(backupStored(),before))backupFail('백업 중 저장 데이터가 변경되었습니다. 다시 시도해 주세요.');
+  return obj;
+}
+const BACKUP_VERIFY_ONCE='saldeul-backup-verify-once';
+function backupVerifyAfterReload(){
+  let marker;
+  try{marker=JSON.parse(sessionStorage.getItem(BACKUP_VERIFY_ONCE)||'null')}catch(e){return;}
+  if(!marker)return;
+  let tries=0;
+  function verify(){
+    if(!window.__dmState?.items?.length&&tries++<120){setTimeout(verify,250);return;}
+    try{
+      sessionStorage.removeItem(BACKUP_VERIFY_ONCE);
+      const data=Object.create(null);
+      for(const k of marker.keys){const v=localStorage.getItem(k);if(typeof v!=='string')backupFail('복원 데이터 누락');data[k]=v;}
+      if(!backupSame(backupFingerprint(data),marker.fingerprint)||!backupSame(backupCounts(data),marker.counts))backupFail('복원 데이터 불일치');
+      alert('가져오기 및 재실행 후 자동 검증이 완료되었습니다.\n'+backupSummary(marker.counts));
+    }catch(e){alert('복원 후 일부 데이터 상태가 달라졌습니다. 백업 파일을 보관하고 기존 기록을 확인해 주세요.');}
+  }
+  setTimeout(verify,0);
+}
+function backupStatus(message){const status=document.getElementById('dmBackupStatus');if(status)status.textContent=message}
+function backupDownload(file){
+  const url=URL.createObjectURL(file),a=document.createElement('a');a.href=url;a.download=file.name;a.style.display='none';
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+let backupBusy=false;
+async function exportBackup(){
+  if(backupBusy)return;backupBusy=true;
+  try{
+    const obj=collectBackup(),counts=obj.integrity.counts;
+    if(!backupHasRecords(counts)){backupStatus('백업할 작품 기록이 없습니다. 기존 기록이 있어야 한다면 원래 사용하던 홈앱 또는 브라우저인지 확인해 주세요.');return;}
+    const payload=JSON.stringify(obj,null,2),d=new Date(),pad=n=>String(n).padStart(2,'0'),name=`마스터검색_백업_${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}.json`;
+    const file=new File([payload],name,{type:'application/json'});
+    backupStatus('백업 데이터 자동 검증 완료. 파일 앱에 저장해 주세요.\n'+backupSummary(counts));
+    const iosApp=(navigator.standalone===true)&&typeof navigator.share==='function'&&typeof navigator.canShare==='function';
+    if(iosApp&&navigator.canShare({files:[file]})){
+      try{await navigator.share({files:[file]});backupStatus('공유 창 처리를 마쳤습니다. 파일 앱에 저장했는지 확인해 주세요.\n'+backupSummary(counts));}
+      catch(e){if(e?.name==='AbortError')backupStatus('내보내기가 취소되었습니다. 기존 데이터는 그대로입니다.');else{backupDownload(file);backupStatus('파일 다운로드를 요청했습니다. 파일 앱에서 저장 여부를 확인해 주세요.\n'+backupSummary(counts));}}
+    }else{backupDownload(file);backupStatus('파일 다운로드를 요청했습니다. 파일 앱에서 저장 여부를 확인해 주세요.\n'+backupSummary(counts));}
+  }catch(e){backupStatus('백업을 내보내지 못했습니다. 기존 데이터는 그대로입니다. '+(e?.message||''))}
+  finally{backupBusy=false}
+}
+async function importBackupFile(file){
+  if(backupBusy)return;backupBusy=true;
+  try{
+    let raw;try{raw=JSON.parse(await file.text())}catch(e){backupFail('백업 파일을 읽을 수 없습니다.')}
+    const checked=backupValidate(raw),data=checked.data;
+    if(!backupHasRecords(checked.counts))backupFail('찜·장바구니·구매기록 등 복원할 데이터가 없는 백업입니다. 기존 데이터는 변경하지 않습니다.');
+    if(!confirm('현재 저장값을 백업 파일의 내용으로 가져올까요?\n'+backupSummary(checked.counts)))return;
+    const previous=Object.create(null),touched=[];
+    for(const k of Object.keys(data))previous[k]=localStorage.getItem(k);
+    try{
+      for(const [k,v] of Object.entries(data)){touched.push(k);localStorage.setItem(k,v)}
+      for(const [k,v] of Object.entries(data))if(localStorage.getItem(k)!==v)backupFail('복원 내용 불일치');
+      const verified=Object.fromEntries(Object.keys(data).map(k=>[k,localStorage.getItem(k)]));
+      if(!backupSame(backupCounts(verified),checked.counts))backupFail('복원 개수 불일치');
+    }catch(e){
+      let rolledBack=true;
+      for(const k of touched){try{localStorage.removeItem(k)}catch(_){rolledBack=false}}
+      for(const k of touched){try{if(previous[k]!==null)localStorage.setItem(k,previous[k])}catch(_){rolledBack=false}}
+      for(const k of touched){try{if(localStorage.getItem(k)!==previous[k])rolledBack=false}catch(_){rolledBack=false}}
+      backupFail(rolledBack?'가져오기 중 오류가 발생했습니다. 기존 데이터는 변경하지 않았습니다.':'가져오기 중 오류가 발생했습니다. 기존 데이터 복구를 완전히 확인하지 못했습니다. 백업 파일을 보관해 주세요.');
+    }
+    try{
+      sessionStorage.setItem(BACKUP_VERIFY_ONCE,JSON.stringify({keys:Object.keys(data),fingerprint:backupFingerprint(data),counts:checked.counts}));
+    }catch(e){alert('가져오기 및 저장값 검증이 완료되었습니다. 재실행 후 추가 검증은 지원되지 않습니다.\n'+backupSummary(checked.counts));}
+    location.reload();
+  }catch(e){alert(e?.message||'가져오기 중 오류가 발생했습니다.');}
+  finally{backupBusy=false}
+}
+
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',backupVerifyAfterReload,{once:true});else backupVerifyAfterReload();
 function bind(){
   document.getElementById('dmPurchaseClose')?.addEventListener('click',()=>closeBackdrop('dmPurchaseBackdrop'));document.getElementById('dmPurchaseFormClose')?.addEventListener('click',()=>closeBackdrop('dmPurchaseFormBackdrop'));document.getElementById('dmPurchaseFormCancel')?.addEventListener('click',()=>closeBackdrop('dmPurchaseFormBackdrop'));document.getElementById('dmBackupClose')?.addEventListener('click',()=>closeBackdrop('dmBackupBackdrop'));
   ['dmPurchaseBackdrop','dmPurchaseFormBackdrop','dmBackupBackdrop'].forEach(id=>document.getElementById(id)?.addEventListener('click',e=>{if(e.target.id===id)closeBackdrop(id)}));

@@ -1698,7 +1698,7 @@ html[data-theme="dark"] .keyword-chip .keyword-chip-remove:hover,html[data-theme
 /* 독립 버전 확인: 기존 manifest, 저장 키 및 게임/이벤트 데이터 수정 없음 */
 (function(){
   'use strict';
-  var VERSION='20270101-welcome-final-1';
+  var VERSION='20270101-welcome-final-2';
   var last=0,checking=false;
   function check(){
     if(checking || Date.now()-last<12000) return;
@@ -3008,11 +3008,19 @@ html[data-theme="dark"] #newyear-notice .newyear-message .newyear-important{colo
 (()=>{
  const dlg=document.getElementById('newyear-notice'), existing=document.getElementById('eventPagePopupBackdrop');
  if(!dlg||!dlg.showModal)return;
+ // 재사용 공지 설정: 표시 여부 및 한국시간 종료 시각만 변경하면 됩니다.
+ const NOTICE_ENABLED=true;
+ const NOTICE_END_KST='2027-01-02T00:00:00+09:00';
+ const noticeEnd=Date.parse(NOTICE_END_KST);
+ const noticeActive=()=>NOTICE_ENABLED&&Date.now()<noticeEnd;
+ if(!noticeActive())return;
+
  const key='dm_newyear_notice_20270101_snooze';
  const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
  let shown=false,observer;
  const snoozed=()=>{try{return localStorage.getItem(key)===today()}catch{return false}};
  function maybeShow(){
+   if(!noticeActive()){if(dlg.open)dlg.close();observer?.disconnect();return;}
    if(shown||snoozed())return;
    if(!document.documentElement.hasAttribute('data-pc-event-ready'))return;
    if(existing?.classList.contains('open'))return;
@@ -3028,6 +3036,8 @@ html[data-theme="dark"] #newyear-notice .newyear-message .newyear-important{colo
  if(existing)observer.observe(existing,{attributes:true,attributeFilter:['class','aria-hidden']});
  document.addEventListener('visibilitychange',maybeShow);
  window.addEventListener('pageshow',maybeShow);
+ window.addEventListener('focus',maybeShow);
+ const remaining=noticeEnd-Date.now();if(remaining>0&&remaining<2147483647)setTimeout(maybeShow,remaining+20);
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',maybeShow,{once:true});else maybeShow();
 })();
 </script>

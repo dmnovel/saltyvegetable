@@ -2245,6 +2245,7 @@ html body .tp-card button.tp-help-toggle[data-tp-help]:focus-visible > span{
 </style>
 <script id="welcome-event-expiry">(()=>{const end=Date.parse('2027-01-13T00:00:00+09:00');function check(){if(Date.now()>=end)location.replace('../')}check();const remaining=end-Date.now();if(remaining>0&&remaining<2147483647)setTimeout(check,remaining+50);window.addEventListener('pageshow',check);window.addEventListener('focus',check);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()})})();</script>
 <style id="welcome-tori-pick-hidden">#tori-pick-side,#tori-pick-dialog,.tp-mobile,button[data-tp-open]{display:none!important}</style>
+<style id="welcome-benefits-single-tab">#mega-benefits .mb-tabs[hidden]{display:none!important}</style>
 </head><body><script id="event-tab-restore-prep-script">
 (function(){
   try{
@@ -2804,7 +2805,7 @@ render();
 
 <dialog id="mega-benefits" aria-labelledby="mega-benefits-title">
 <div class="mb-surface"><div class="mb-head"><div class="mb-title-row"><h2 id="mega-benefits-title" tabindex="-1">🎁 웰컴맠다 포인트 혜택</h2><button type="button" class="mb-close" data-mb-close aria-label="닫기">×</button></div>
-<div class="mb-tabs" role="tablist" aria-label="포인트 혜택 구분"><button type="button" class="mb-tab" role="tab" id="mb-tab-all" aria-controls="mb-pane-all" aria-selected="true" tabindex="0">누구나</button><span aria-hidden="true">ㅣ</span><button type="button" class="mb-tab" role="tab" id="mb-tab-day" aria-controls="mb-pane-day" aria-selected="false" tabindex="-1">데일리</button></div></div>
+<div class="mb-tabs" role="tablist" aria-label="포인트 혜택 구분" hidden><button type="button" class="mb-tab" role="tab" id="mb-tab-all" aria-controls="mb-pane-all" aria-selected="true" tabindex="0">누구나</button><span aria-hidden="true">ㅣ</span><button type="button" class="mb-tab" role="tab" id="mb-tab-day" aria-controls="mb-pane-day" aria-selected="false" tabindex="-1">데일리</button></div></div>
 <div class="mb-body">
 <section id="mb-pane-all" role="tabpanel" aria-labelledby="mb-tab-all" tabindex="0"><p class="mb-period">1/1~1/12 결제액 합산</p><p class="mb-day-genre"><mark>전 카테고리 · BL소설 e북 포함</mark></p><table class="mb-table"><thead><tr><th scope="col">결제 금액</th><th scope="col">리디포인트</th></tr></thead><tbody><tr><th scope="row">5만 원 이상</th><td>1,500P</td></tr><tr><th scope="row">10만 원 이상</th><td>3,000P</td></tr><tr><th scope="row">20만 원 이상</th><td>6,000P</td></tr><tr><th scope="row">30만 원 이상</th><td>9,000P</td></tr></tbody></table><div class="mb-foot"><p><strong>지급:</strong> 2027년 1월 20일(수) 18시 이후</p><p><strong>사용:</strong> 지급일부터 30일</p><p>행사 대상작 결제액을 합산하며 가장 높은 구간만 1회 지급돼요. 행사 세트 대신 낱권을 구매하면 포함되지 않아요. 쿠폰·포인트 결제도 포함되며, 리디 웹·앱 직접 구매만 인정돼요.</p><p>선물은 기간 내 구매·수령·다운로드한 경우 받은 분의 결제 금액으로 집계돼요.</p></div></section>
 <section id="mb-pane-day" role="tabpanel" aria-labelledby="mb-tab-day" tabindex="0" hidden><h3 class="mb-period">1/1 공개 혜택</h3><p>현재 확인된 별도 데일리 결제 혜택은 없어요.</p></section>
@@ -2834,8 +2835,8 @@ render();
       trigger=b;
       const mobile=matchMedia('(max-width:980px)').matches;
       restoreFromPointer=mobile && b.closest('.event-mobile-top-row')!==null && e.detail>0;
-      d.showModal();select(tabs[0],!mobile);
-      if(mobile)d.querySelector('#mega-benefits-title').focus({preventScroll:true});
+      d.showModal();select(tabs[0],false);
+      d.querySelector('#mega-benefits-title').focus({preventScroll:true});
     });
   }
   d.querySelector('[data-mb-close]').addEventListener('click',()=>d.close());
